@@ -1,5 +1,12 @@
 import { expect } from 'chai';
-import { add, subtract, multiplyByScalar, transpose, multiply } from '../src/matrix.js';
+import {
+  add,
+  subtract,
+  multiplyByScalar,
+  transpose,
+  multiply,
+  determinant,
+} from '../src/matrix.js';
 
 describe('Matrix Operations Library', () => {
   describe('add()', () => {
@@ -202,6 +209,45 @@ describe('Matrix Operations Library', () => {
       ];
       const b = [[1, 2, 3]];
       expect(() => multiply(a, b)).to.throw(Error, /incompatible/i);
+    });
+  });
+
+  describe('determinant()', () => {
+    it('should calculate determinant of a 1x1 matrix', () => {
+      expect(determinant([[7]])).to.equal(7);
+    });
+
+    it('should calculate determinant of a 2x2 matrix', () => {
+      const a = [
+        [4, 6],
+        [3, 8],
+      ];
+      expect(determinant(a)).to.equal(14);
+    });
+
+    it('should calculate determinant of a 3x3 matrix', () => {
+      const a = [
+        [6, 1, 1],
+        [4, -2, 5],
+        [2, 8, 7],
+      ];
+      expect(determinant(a)).to.equal(-306);
+    });
+
+    it('should return 0 for a singular matrix', () => {
+      const a = [
+        [1, 2],
+        [2, 4],
+      ];
+      expect(determinant(a)).to.equal(0);
+    });
+
+    it('should throw an error for a non-square matrix', () => {
+      const a = [
+        [1, 2, 3],
+        [4, 5, 6],
+      ];
+      expect(() => determinant(a)).to.throw(Error, /square/i);
     });
   });
 });
