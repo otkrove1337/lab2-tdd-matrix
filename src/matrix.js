@@ -16,11 +16,28 @@ function assertSameDimensions(a, b) {
   }
 }
 
+function assertSquareMatrix(matrix) {
+  assertValidMatrix(matrix);
+  if (matrix.length !== matrix[0].length) {
+    throw new Error('Matrix must be square');
+  }
+}
+
+function normalizeZero(value) {
+  return value === 0 ? 0 : value;
+}
+
+function getSubmatrix(matrix, skipRow, skipCol) {
+  return matrix
+    .filter((_, i) => i !== skipRow)
+    .map((row) => row.filter((_, j) => j !== skipCol));
+}
+
 function applyElementWise(a, b, operation) {
   assertValidMatrix(a);
   assertValidMatrix(b);
   assertSameDimensions(a, b);
-  return a.map((row, i) => row.map((val, j) => operation(val, b[i][j])));
+  return a.map((row, i) => row.map((val, j) => normalizeZero(operation(val, b[i][j]))));
 }
 
 export function add(a, b) {
@@ -36,25 +53,16 @@ export function multiplyByScalar(matrix, scalar) {
   if (typeof scalar !== 'number' || Number.isNaN(scalar)) {
     throw new Error('Scalar must be a valid number');
   }
-  return matrix.map((row) => row.map((val) => {
-    const product = val * scalar;
-    return product === 0 ? 0 : product;
-  }));
+  return matrix.map((row) => row.map((val) => normalizeZero(val * scalar)));
 }
 
 export function transpose(matrix) {
   assertValidMatrix(matrix);
   const rows = matrix.length;
   const cols = matrix[0].length;
-  const result = [];
-  for (let j = 0; j < cols; j++) {
-    const row = [];
-    for (let i = 0; i < rows; i++) {
-      row.push(matrix[i][j]);
-    }
-    result.push(row);
-  }
-  return result;
+  return Array.from({ length: cols }, (_, j) =>
+    Array.from({ length: rows }, (_, i) => matrix[i][j])
+  );
 }
 
 export function multiply(a, b) {
@@ -69,40 +77,30 @@ export function multiply(a, b) {
     throw new Error('Incompatible matrix dimensions for multiplication');
   }
 
-  const result = [];
-  for (let i = 0; i < rowsA; i++) {
-    const row = [];
-    for (let j = 0; j < colsB; j++) {
+  return Array.from({ length: rowsA }, (_, i) =>
+    Array.from({ length: colsB }, (_, j) => {
       let sum = 0;
       for (let k = 0; k < colsA; k++) {
         sum += a[i][k] * b[k][j];
       }
-      row.push(sum === 0 ? 0 : sum);
-    }
-    result.push(row);
-  }
-  return result;
+      return normalizeZero(sum);
+    })
+  );
 }
 
 export function determinant(matrix) {
-  assertValidMatrix(matrix);
+  assertSquareMatrix(matrix);
   const n = matrix.length;
-  if (n !== matrix[0].length) {
-    throw new Error('Matrix must be square');
-  }
   if (n === 1) {
-    return matrix[0][0];
+    return normalizeZero(matrix[0][0]);
   }
   if (n === 2) {
-    return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+    return normalizeZero(matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]);
   }
   let det = 0;
   for (let col = 0; col < n; col++) {
-    const submatrix = matrix
-      .slice(1)
-      .map((row) => row.filter((_, j) => j !== col));
     const sign = col % 2 === 0 ? 1 : -1;
-    det += sign * matrix[0][col] * determinant(submatrix);
+    det += sign * matrix[0][col] * determinant(getSubmatrix(matrix, 0, col));
   }
-  return det === 0 ? 0 : det;
+  return normalizeZero(det);
 }
