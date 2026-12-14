@@ -1,0 +1,21 @@
+{
+  "name": "matrix-tdd-lab2",
+  "version": "1.0.0",
+  "description": "Matrix operations library developed using Test-Driven Development (TDD) with Mocha and Chai",
+  "type": "module",
+  "main": "src/matrix.js",
+  "scripts": {
+    "test": "mocha"
+  },
+  "keywords": [
+    "matrix",
+    "tdd",
+    "mocha",
+    "chai"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "chai": "^5.1.1",
+    "mocha": "^10.7.3"
+  }
+}
