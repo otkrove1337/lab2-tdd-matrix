@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { add, subtract, multiplyByScalar, transpose } from '../src/matrix.js';
+import { add, subtract, multiplyByScalar, transpose, multiply } from '../src/matrix.js';
 
 describe('Matrix Operations Library', () => {
   describe('add()', () => {
@@ -148,6 +148,60 @@ describe('Matrix Operations Library', () => {
 
     it('should throw an error for invalid matrix input', () => {
       expect(() => transpose([])).to.throw(Error, /invalid matrix/i);
+    });
+  });
+
+  describe('multiply()', () => {
+    it('should multiply two 2x2 matrices', () => {
+      const a = [
+        [1, 2],
+        [3, 4],
+      ];
+      const b = [
+        [5, 6],
+        [7, 8],
+      ];
+      expect(multiply(a, b)).to.deep.equal([
+        [19, 22],
+        [43, 50],
+      ]);
+    });
+
+    it('should multiply rectangular matrices (2x3 by 3x2 -> 2x2)', () => {
+      const a = [
+        [1, 2, 3],
+        [4, 5, 6],
+      ];
+      const b = [
+        [7, 8],
+        [9, 10],
+        [11, 12],
+      ];
+      expect(multiply(a, b)).to.deep.equal([
+        [58, 64],
+        [139, 154],
+      ]);
+    });
+
+    it('should return the same matrix when multiplied by identity matrix', () => {
+      const a = [
+        [2, -1],
+        [0, 5],
+      ];
+      const identity = [
+        [1, 0],
+        [0, 1],
+      ];
+      expect(multiply(a, identity)).to.deep.equal(a);
+    });
+
+    it('should throw an error when dimensions are incompatible for multiplication', () => {
+      const a = [
+        [1, 2],
+        [3, 4],
+      ];
+      const b = [[1, 2, 3]];
+      expect(() => multiply(a, b)).to.throw(Error, /incompatible/i);
     });
   });
 });
