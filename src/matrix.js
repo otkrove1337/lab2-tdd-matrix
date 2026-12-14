@@ -83,3 +83,26 @@ export function multiply(a, b) {
   }
   return result;
 }
+
+export function determinant(matrix) {
+  assertValidMatrix(matrix);
+  const n = matrix.length;
+  if (n !== matrix[0].length) {
+    throw new Error('Matrix must be square');
+  }
+  if (n === 1) {
+    return matrix[0][0];
+  }
+  if (n === 2) {
+    return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+  }
+  let det = 0;
+  for (let col = 0; col < n; col++) {
+    const submatrix = matrix
+      .slice(1)
+      .map((row) => row.filter((_, j) => j !== col));
+    const sign = col % 2 === 0 ? 1 : -1;
+    det += sign * matrix[0][col] * determinant(submatrix);
+  }
+  return det === 0 ? 0 : det;
+}
