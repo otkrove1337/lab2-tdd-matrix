@@ -30,3 +30,29 @@ export function add(a, b) {
 export function subtract(a, b) {
   return applyElementWise(a, b, (x, y) => x - y);
 }
+
+export function multiplyByScalar(matrix, scalar) {
+  assertValidMatrix(matrix);
+  if (typeof scalar !== 'number' || Number.isNaN(scalar)) {
+    throw new Error('Scalar must be a valid number');
+  }
+  return matrix.map((row) => row.map((val) => {
+    const product = val * scalar;
+    return product === 0 ? 0 : product;
+  }));
+}
+
+export function transpose(matrix) {
+  assertValidMatrix(matrix);
+  const rows = matrix.length;
+  const cols = matrix[0].length;
+  const result = [];
+  for (let j = 0; j < cols; j++) {
+    const row = [];
+    for (let i = 0; i < rows; i++) {
+      row.push(matrix[i][j]);
+    }
+    result.push(row);
+  }
+  return result;
+}
