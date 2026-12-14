@@ -56,3 +56,30 @@ export function transpose(matrix) {
   }
   return result;
 }
+
+export function multiply(a, b) {
+  assertValidMatrix(a);
+  assertValidMatrix(b);
+  const rowsA = a.length;
+  const colsA = a[0].length;
+  const rowsB = b.length;
+  const colsB = b[0].length;
+
+  if (colsA !== rowsB) {
+    throw new Error('Incompatible matrix dimensions for multiplication');
+  }
+
+  const result = [];
+  for (let i = 0; i < rowsA; i++) {
+    const row = [];
+    for (let j = 0; j < colsB; j++) {
+      let sum = 0;
+      for (let k = 0; k < colsA; k++) {
+        sum += a[i][k] * b[k][j];
+      }
+      row.push(sum === 0 ? 0 : sum);
+    }
+    result.push(row);
+  }
+  return result;
+}
