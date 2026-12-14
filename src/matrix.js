@@ -1,3 +1,7 @@
+/**
+ * Validates that the input is a non-empty rectangular 2D array of finite numbers.
+ * @param {number[][]} matrix
+ */
 function assertValidMatrix(matrix) {
   if (!Array.isArray(matrix) || matrix.length === 0 || !Array.isArray(matrix[0]) || matrix[0].length === 0) {
     throw new Error('Invalid matrix');
@@ -33,6 +37,16 @@ function getSubmatrix(matrix, skipRow, skipCol) {
     .map((row) => row.filter((_, j) => j !== skipCol));
 }
 
+function getCofactorMatrix(matrix) {
+  const n = matrix.length;
+  return Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => {
+      const sign = (i + j) % 2 === 0 ? 1 : -1;
+      return normalizeZero(sign * determinant(getSubmatrix(matrix, i, j)));
+    })
+  );
+}
+
 function applyElementWise(a, b, operation) {
   assertValidMatrix(a);
   assertValidMatrix(b);
@@ -40,14 +54,32 @@ function applyElementWise(a, b, operation) {
   return a.map((row, i) => row.map((val, j) => normalizeZero(operation(val, b[i][j]))));
 }
 
+/**
+ * Adds two matrices of the same dimensions.
+ * @param {number[][]} a
+ * @param {number[][]} b
+ * @returns {number[][]}
+ */
 export function add(a, b) {
   return applyElementWise(a, b, (x, y) => x + y);
 }
 
+/**
+ * Subtracts matrix b from matrix a.
+ * @param {number[][]} a
+ * @param {number[][]} b
+ * @returns {number[][]}
+ */
 export function subtract(a, b) {
   return applyElementWise(a, b, (x, y) => x - y);
 }
 
+/**
+ * Multiplies every element of a matrix by a scalar.
+ * @param {number[][]} matrix
+ * @param {number} scalar
+ * @returns {number[][]}
+ */
 export function multiplyByScalar(matrix, scalar) {
   assertValidMatrix(matrix);
   if (typeof scalar !== 'number' || Number.isNaN(scalar)) {
@@ -56,6 +88,11 @@ export function multiplyByScalar(matrix, scalar) {
   return matrix.map((row) => row.map((val) => normalizeZero(val * scalar)));
 }
 
+/**
+ * Returns the transpose of a matrix.
+ * @param {number[][]} matrix
+ * @returns {number[][]}
+ */
 export function transpose(matrix) {
   assertValidMatrix(matrix);
   const rows = matrix.length;
@@ -65,6 +102,12 @@ export function transpose(matrix) {
   );
 }
 
+/**
+ * Multiplies two compatible matrices (colsA === rowsB).
+ * @param {number[][]} a
+ * @param {number[][]} b
+ * @returns {number[][]}
+ */
 export function multiply(a, b) {
   assertValidMatrix(a);
   assertValidMatrix(b);
@@ -88,6 +131,11 @@ export function multiply(a, b) {
   );
 }
 
+/**
+ * Calculates the determinant of a square matrix.
+ * @param {number[][]} matrix
+ * @returns {number}
+ */
 export function determinant(matrix) {
   assertSquareMatrix(matrix);
   const n = matrix.length;
@@ -105,22 +153,20 @@ export function determinant(matrix) {
   return normalizeZero(det);
 }
 
+/**
+ * Calculates the inverse of an invertible square matrix.
+ * @param {number[][]} matrix
+ * @returns {number[][]}
+ */
 export function inverse(matrix) {
   assertSquareMatrix(matrix);
   const det = determinant(matrix);
   if (det === 0) {
     throw new Error('Matrix is singular and cannot be inverted');
   }
-  const n = matrix.length;
-  if (n === 1) {
+  if (matrix.length === 1) {
     return [[normalizeZero(1 / matrix[0][0])]];
   }
-  const cofactors = Array.from({ length: n }, (_, i) =>
-    Array.from({ length: n }, (_, j) => {
-      const sign = (i + j) % 2 === 0 ? 1 : -1;
-      return normalizeZero(sign * determinant(getSubmatrix(matrix, i, j)));
-    })
-  );
-  const adjugate = transpose(cofactors);
+  const adjugate = transpose(getCofactorMatrix(matrix));
   return multiplyByScalar(adjugate, 1 / det);
 }
