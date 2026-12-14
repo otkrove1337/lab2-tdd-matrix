@@ -6,6 +6,7 @@ import {
   transpose,
   multiply,
   determinant,
+  inverse,
 } from '../src/matrix.js';
 
 describe('Matrix Operations Library', () => {
@@ -248,6 +249,51 @@ describe('Matrix Operations Library', () => {
         [4, 5, 6],
       ];
       expect(() => determinant(a)).to.throw(Error, /square/i);
+    });
+  });
+
+  describe('inverse()', () => {
+    it('should calculate the inverse of a 1x1 matrix', () => {
+      expect(inverse([[4]])).to.deep.equal([[0.25]]);
+    });
+
+    it('should calculate the inverse of a 2x2 matrix', () => {
+      const a = [
+        [4, 7],
+        [2, 6],
+      ];
+      const inv = inverse(a);
+      expect(inv[0][0]).to.be.closeTo(0.6, 1e-9);
+      expect(inv[0][1]).to.be.closeTo(-0.7, 1e-9);
+      expect(inv[1][0]).to.be.closeTo(-0.2, 1e-9);
+      expect(inv[1][1]).to.be.closeTo(0.4, 1e-9);
+    });
+
+    it('should satisfy A * inverse(A) = I for a 3x3 matrix', () => {
+      const a = [
+        [1, 2, 3],
+        [0, 1, 4],
+        [5, 6, 0],
+      ];
+      const inv = inverse(a);
+      const product = multiply(a, inv);
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          expect(product[i][j]).to.be.closeTo(i === j ? 1 : 0, 1e-9);
+        }
+      }
+    });
+
+    it('should throw an error for a singular matrix (determinant is 0)', () => {
+      const singular = [
+        [1, 2],
+        [2, 4],
+      ];
+      expect(() => inverse(singular)).to.throw(Error, /singular/i);
+    });
+
+    it('should throw an error for a non-square matrix', () => {
+      expect(() => inverse([[1, 2, 3]])).to.throw(Error, /square/i);
     });
   });
 });
