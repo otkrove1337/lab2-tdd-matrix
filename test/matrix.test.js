@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { add, subtract } from '../src/matrix.js';
+import { add, subtract, multiplyByScalar, transpose } from '../src/matrix.js';
 
 describe('Matrix Operations Library', () => {
   describe('add()', () => {
@@ -86,6 +86,68 @@ describe('Matrix Operations Library', () => {
 
     it('should throw an error for invalid matrix input', () => {
       expect(() => subtract(null, [[1]])).to.throw(Error, /invalid matrix/i);
+    });
+  });
+
+  describe('multiplyByScalar()', () => {
+    it('should multiply every element by a positive scalar', () => {
+      const a = [
+        [1, 2],
+        [3, 4],
+      ];
+      expect(multiplyByScalar(a, 3)).to.deep.equal([
+        [3, 6],
+        [9, 12],
+      ]);
+    });
+
+    it('should handle zero and negative scalars without -0', () => {
+      const a = [
+        [-1, 2],
+        [0, -4],
+      ];
+      expect(multiplyByScalar(a, 0)).to.deep.equal([
+        [0, 0],
+        [0, 0],
+      ]);
+      expect(multiplyByScalar(a, -2)).to.deep.equal([
+        [2, -4],
+        [0, 8],
+      ]);
+    });
+
+    it('should throw an error when scalar is not a valid number', () => {
+      expect(() => multiplyByScalar([[1, 2]], '3')).to.throw(Error, /scalar/i);
+      expect(() => multiplyByScalar([[1, 2]], NaN)).to.throw(Error, /scalar/i);
+    });
+  });
+
+  describe('transpose()', () => {
+    it('should transpose a square matrix', () => {
+      const a = [
+        [1, 2],
+        [3, 4],
+      ];
+      expect(transpose(a)).to.deep.equal([
+        [1, 3],
+        [2, 4],
+      ]);
+    });
+
+    it('should transpose a rectangular matrix (2x3 -> 3x2)', () => {
+      const a = [
+        [1, 2, 3],
+        [4, 5, 6],
+      ];
+      expect(transpose(a)).to.deep.equal([
+        [1, 4],
+        [2, 5],
+        [3, 6],
+      ]);
+    });
+
+    it('should throw an error for invalid matrix input', () => {
+      expect(() => transpose([])).to.throw(Error, /invalid matrix/i);
     });
   });
 });
