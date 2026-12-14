@@ -104,3 +104,23 @@ export function determinant(matrix) {
   }
   return normalizeZero(det);
 }
+
+export function inverse(matrix) {
+  assertSquareMatrix(matrix);
+  const det = determinant(matrix);
+  if (det === 0) {
+    throw new Error('Matrix is singular and cannot be inverted');
+  }
+  const n = matrix.length;
+  if (n === 1) {
+    return [[normalizeZero(1 / matrix[0][0])]];
+  }
+  const cofactors = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => {
+      const sign = (i + j) % 2 === 0 ? 1 : -1;
+      return normalizeZero(sign * determinant(getSubmatrix(matrix, i, j)));
+    })
+  );
+  const adjugate = transpose(cofactors);
+  return multiplyByScalar(adjugate, 1 / det);
+}
